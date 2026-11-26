@@ -1,6 +1,8 @@
 import datetime as dt
 from contextlib import asynccontextmanager
+from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 from . import jobs, llm
@@ -97,3 +99,9 @@ def get_dashboard(u: User = Depends(current_user)):
 @app.post("/digest/send-now")
 def send_digest_now(u: User = Depends(current_user)):
     jobs.send_email(u.email, "📬 Your scholarship digest", jobs.digest_for(u)); return {"sent": True}
+
+
+@app.get("/", include_in_schema=False)
+def home():
+    """The cute pastel interface (app/static/index.html)."""
+    return FileResponse(Path(__file__).parent / "static" / "index.html")

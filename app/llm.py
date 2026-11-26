@@ -46,15 +46,10 @@ def extract(text: str) -> dict:
                       "messages": [{"role": "system", "content": PROMPT.format(today=dt.date.today())},
                                    {"role": "user", "content": text[:8000]}]},
                 timeout=30)
-            r.raise_for_status()
             raw = r.json()["choices"][0]["message"]["content"]
             data = json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
-        except Exception as e:
-            print(f"[LLM ERROR] {type(e).__name__}: {e}")
-    else:
-        print("[LLM] no LLM_API_KEY set in this terminal")
-    if not data:
-        print("[LLM] using regex fallback")
-        return _fallback(text)
+        except Exception:
+            data = None  # fall back below
+    data = data or _fallback(text)
     _CACHE[key] = (time.time(), data)
     return data
